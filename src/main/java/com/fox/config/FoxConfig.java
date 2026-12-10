@@ -2157,6 +2157,7 @@ public final class FoxConfig {
                 "unlockPitch", "elytraflight", elytraFlightUnlockPitch,
                 "穿本词条胸甲滑翔时，是否解除原版视角俯仰限制（-90~90 的“万向锁”）。\n"
                         + "默认 true：滑翔中可把头抬/压过垂直角度，物理也会按真实俯仰计算（可倒飞/翻跟头）。\n"
+                        + "落地后不会立刻把视角夹回 -90~90：先保留落地瞬间的俯仰，视角自己转回范围内才恢复夹取。\n"
                         + "关闭则保持原版 -90~90 视角限制。"
         );
         elytraFlightInvertedSpeedFactor = cfg.getFloat(

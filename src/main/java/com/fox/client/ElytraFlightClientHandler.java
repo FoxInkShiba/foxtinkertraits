@@ -58,7 +58,7 @@ public final class ElytraFlightClientHandler {
         Minecraft mc = Minecraft.getMinecraft();
         EntityPlayerSP player = mc.player;
         if (player == null) {
-            ElytraFlight.setClientTurnPitchFree(false);
+            ElytraFlight.updateClientPitchState(null, false);
             lastJumpDown = false;
             return;
         }
@@ -66,8 +66,9 @@ public final class ElytraFlightClientHandler {
         ItemStack chest = player.getItemStackFromSlot(EntityEquipmentSlot.CHEST);
         int level = ElytraFlight.traitLevel(chest);
 
-        // 万向锁：只在本词条滑翔时放开俯仰夹取。
-        ElytraFlight.setClientTurnPitchFree(
+        // 万向锁：只在本词条滑翔时放开俯仰夹取；落地后保留落地瞬间的俯仰，不立刻夹回 ±90。
+        ElytraFlight.updateClientPitchState(
+                player,
                 level > 0 && player.isElytraFlying() && com.fox.config.FoxConfig.elytraFlightUnlockPitch);
 
         boolean jumpDown = mc.currentScreen == null && mc.gameSettings.keyBindJump.isKeyDown();

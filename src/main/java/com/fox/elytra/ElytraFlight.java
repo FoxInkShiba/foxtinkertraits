@@ -50,6 +50,16 @@ public final class ElytraFlight {
     private static volatile boolean clientTurnPitchFree;
 
     /**
+     * 落地后是否“保留落地瞬间的俯仰”。
+     *
+     * <p>滑翔时俯仰可以越过 ±90°；一旦落地，原版 {@code Entity#turn} 会立刻把俯仰夹回
+     * -90~90，视角会猛跳（倒飞落地时尤其明显）。所以滑翔结束后先不夹取，保持落地瞬间的
+     * 视角，等玩家自己把俯仰转回 ±90° 以内才恢复正常夹取。由 {@link #updateClientPitchState}
+     * 每帧刷新。
+     */
+    private static volatile boolean clientKeepLandingPitch;
+
+    /**
      * 视觉上是否处于“倒着看”：由 cos(pitch) &lt; 0 判定。
      *
      * <p>不能用 |pitch| &gt; 90：俯仰可以一路累积到 270°、360° 以上，
@@ -319,17 +329,44 @@ public final class ElytraFlight {
      * ASM 钩子：替换 {@code Entity#turn} 里的俯仰夹取。
      *
      * <p>本词条滑翔中且配置允许时，把 -90~90 的夹取放开（保留原值，相当于万向锁解除）；
-     * 其余情况保持原版夹取。
+     * 落地后仍保留落地瞬间的俯仰（见 {@link #updateClientPitchState}），等玩家把视角转回
+     * ±90° 以内才恢复夹取；其余情况保持原版夹取。
      */
     public static float adjustTurnPitch(float pitch, float min, float max) {
-        if (clientTurnPitchFree) {
+        if (clientTurnPitchFree || clientKeepLandingPitch) {
             return pitch;
         }
         return MathHelper.clamp(pitch, min, max);
     }
 
-    public static void setClientTurnPitchFree(boolean free) {
-        clientTurnPitchFree = free;
+    /**
+     * 客户端 tick 刷新视角状态（{@link #adjustTurnPitch} / {@link #endTurn} 会读）：
+     * 是否放开俯仰夹取、以及“落地后保留落地瞬间的视角”。
+     *
+     * <p>落地时把俯仰归一化到 (-180, 180]（与原值只差 360 的整数倍，画面完全不变），
+     * 这样“保留视角”的窗口是有界的：滑翔里翻过好几圈（俯仰累积成 700° 之类）落地的，
+     * 归一化后立刻回到正常范围；俯仰仍在 ±90° 之外的，先不夹取，由玩家自己转回来。
+     */
+    public static void updateClientPitchState(EntityPlayer player, boolean gliding) {
+        clientTurnPitchFree = gliding;
+        if (gliding || player == null) {
+            clientKeepLandingPitch = false;
+            return;
+        }
+        float pitch = player.rotationPitch;
+        float canonical = pitch % 360.0F;
+        if (canonical > 180.0F) {
+            canonical -= 360.0F;
+        } else if (canonical <= -180.0F) {
+            canonical += 360.0F;
+        }
+        if (canonical != pitch) {
+            float delta = canonical - pitch;
+            player.rotationPitch = canonical;
+            player.prevRotationPitch += delta;
+        }
+        clientKeepLandingPitch = FoxConfig.elytraFlightUnlockPitch
+                && Math.abs(canonical) > 90.0F;
     }
 
     /** ASM 钩子：{@code Entity#turn} 入口，记录本次输入前的 yaw/pitch。 */
@@ -345,7 +382,8 @@ public final class ElytraFlight {
      *
      * <p>倒飞（输入开始时 |pitch| &gt; 90°）时，屏幕相对方向与世界轴方向相反，
      * 这里把本次 yaw/pitch 增量取反，让鼠标左右/上下符合屏幕直觉。
-     * 物理仍然使用真实俯仰，倒飞特性保留。
+     * 物理仍然使用真实俯仰，倒飞特性保留。落地后保留视角的窗口里
+     * （{@link #clientKeepLandingPitch}）同样按倒飞处理。
      */
     public static void endTurn(net.minecraft.entity.Entity entity) {
         float[] start = TURN_START.get();
@@ -359,8 +397,8 @@ public final class ElytraFlight {
         }
         EntityPlayer player = (EntityPlayer) entity;
         if (!FoxConfig.elytraFlightUnlockPitch
-                || !player.isElytraFlying()
-                || !hasFlight(player)) {
+                || !hasFlight(player)
+                || !(player.isElytraFlying() || clientKeepLandingPitch)) {
             return;
         }
         // 本次鼠标输入开始时还在正常角度内：这一拍不反转，避免刚越过 90° 时来回抖。
@@ -385,16 +423,20 @@ public final class ElytraFlight {
      * ASM 钩子：{@code Entity#setPositionAndRotation} 里的俯仰夹取。
      *
      * <p>服务端处理玩家移动包时会用 ±90 夹取，本词条滑翔时让它保持客户端发来的真实俯仰，
-     * 否则客户端（物理已解锁）和服务端会因俯仰不同步而打架。
+     * 否则客户端（物理已解锁）和服务端会因俯仰不同步而打架。落地后保留视角的窗口里
+     * 同理先不夹取，等客户端把俯仰转回 ±90° 以内（投掷物方向等服务端计算才会与视角一致）。
      */
     public static float adjustPositionPitch(float pitch, float min, float max) {
         net.minecraft.entity.Entity entity = POSITION_ENTITY.get();
         if (entity instanceof EntityPlayer) {
             EntityPlayer player = (EntityPlayer) entity;
-            if (FoxConfig.elytraFlightUnlockPitch
-                    && player.isElytraFlying()
-                    && hasFlight(player)) {
-                return pitch;
+            if (FoxConfig.elytraFlightUnlockPitch) {
+                if (player.isElytraFlying() && hasFlight(player)) {
+                    return pitch;
+                }
+                if (Math.abs(pitch) > 90.0F) {
+                    return pitch;
+                }
             }
         }
         return MathHelper.clamp(pitch, min, max);
