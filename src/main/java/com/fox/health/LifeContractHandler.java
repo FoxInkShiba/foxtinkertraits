@@ -1,6 +1,7 @@
 package com.fox.health;
 
 import com.fox.config.FoxConfig;
+import com.fox.handler.SansHandler;
 import com.fox.handler.TimingResolver;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
@@ -106,7 +107,12 @@ public final class LifeContractHandler {
      * 残命之契的减伤率。
      *
      * <p>配置里填了公式时用公式（返回减伤率 r），否则走内置默认实现。
-     * 两条时机（事件 / 血量写入）共用这一个入口。
+     * 三条时机（原始攻击 / 受击事件 / 血量写入）共用这一个入口。
+     *
+     * <p>减伤公式里的 {@code maxHealth} 默认取「剔除 sans 锁定后的真实上限」：
+     * sans 会把 {@code MAX_HEALTH} 锁到 1，若直接用 {@link EntityPlayer#getMaxHealth()}，
+     * 满级残命之契的 {@code base = 1 - 1/1 = 0}，减伤会被完全吞掉。
+     * {@code sans/lifeContractBeforeSans=false} 时保留旧行为（按锁定后的上限算）。
      *
      * @param loss          本次要削减的损失量
      * @param currentHealth 当前生命值
@@ -116,7 +122,9 @@ public final class LifeContractHandler {
         if (level <= 0) {
             return 0.0;
         }
-        double maxHealth = player.getMaxHealth();
+        double maxHealth = FoxConfig.sansLifeContractBeforeSans
+                ? SansHandler.getRealMaxHealth(player)
+                : player.getMaxHealth();
         if (maxHealth <= 0.0) {
             return 0.0;
         }

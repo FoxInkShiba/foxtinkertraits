@@ -12,7 +12,6 @@ public final class SansHandler {
 
     private static final String MODIFIER_ID = "sans_armor";
 
-    private static final ThreadLocal<Boolean> SUPPRESS_LOCK = ThreadLocal.withInitial(() -> Boolean.FALSE);
     private static final ThreadLocal<Boolean> DODGE_ROLLED = ThreadLocal.withInitial(() -> Boolean.FALSE);
     private static final ThreadLocal<Boolean> DODGE_SUCCESS = ThreadLocal.withInitial(() -> Boolean.FALSE);
 
@@ -54,20 +53,7 @@ public final class SansHandler {
     }
 
     public static boolean shouldLockMaxHealth(EntityPlayer player) {
-        if (SUPPRESS_LOCK.get()) {
-            return false;
-        }
         return hasSans(player);
-    }
-
-    public static void setSuppressLock(boolean suppress) {
-        SUPPRESS_LOCK.set(suppress);
-    }
-
-    public static void setSuppressLock(EntityPlayer player, boolean suppress) {
-        SUPPRESS_LOCK.set(suppress);
-        updateMaxHealthLock(player);
-        SUPPRESS_LOCK.set(false);
     }
 
     public static double getDodgeChance(EntityPlayer player) {

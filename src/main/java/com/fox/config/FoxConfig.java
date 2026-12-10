@@ -46,7 +46,7 @@ public final class FoxConfig {
     // 残命之契 Life Contract
     public static int lifeContractMaxLevel = 10;
     public static int lifeContractFreeModifiers = 1;
-    public static int lifeContractDamageTiming = 2;
+    public static int lifeContractDamageTiming = 3;
     public static float lifeContractDamageReductionScale = 1.0f;
     public static String lifeContractItems = "minecraft:golden_apple";
     /** 残命之契公式（返回减伤率 r）。留空 = 按等级算 base，再按 damageReductionScale 倒数缩放。 */
@@ -185,7 +185,7 @@ public final class FoxConfig {
     public static float sansPerLevel = 1.0f;
     /** 最大生命值乘算系数：基础闪避 = 1 - 1/(getMaxHealth × maxHealthFactor)。 */
     public static float sansMaxHealthFactor = 1.0f;
-    /** 残命之契是否先于 sans 处理（true 时残命能获得正常减伤）。 */
+    /** 残命之契的减伤是否按 sans 锁定前的真实生命上限计算（true 时 sans 不会把残命的减伤压成 0）。 */
     public static boolean sansLifeContractBeforeSans = true;
     /** 饱食度/饱和度加成阈值（占上限的比例，默认 0.5）。 */
     public static float sansSaturationThreshold = 0.5f;
@@ -981,8 +981,8 @@ public final class FoxConfig {
         lifeContractDamageTiming = cfg.getInt(
                 "damageTiming", "lifecontract", lifeContractDamageTiming, 1, 3,
                 "残命之契的减伤时机：1=原始攻击（LivingAttackEvent，护甲和保护前），"
-                        + "2=LivingHurtEvent 的最后（LOWEST 优先级，其它减伤/护盾都处理完之后，默认），"
-                        + "3=最终生命值写入。"
+                        + "2=LivingHurtEvent 的最后（LOWEST 优先级，其它减伤/护盾都处理完之后），"
+                        + "3=最终生命值写入（默认）。"
         );
         lifeContractDamageReductionScale = cfg.getFloat(
                 "damageReductionScale", "lifecontract", lifeContractDamageReductionScale, -255f, 255f,
@@ -1004,7 +1004,8 @@ public final class FoxConfig {
                 "残命之契公式（Nashorn/JS）。留空 = 内置默认：\n"
                         + "  base = (level >= maxLevel) ? (1 - 1 / maxHealth) : (level / maxLevel)\n"
                         + "  r    = (scale <= 0) ? 0 : 1 - (1 - base) / scale\n"
-                        + "可用变量：level（合计等级，已夹到 maxLevel 以内）、maxLevel、maxHealth、"
+                        + "可用变量：level（合计等级，已夹到 maxLevel 以内）、maxLevel、maxHealth"
+                        + "（本节减伤使用的生命上限，sans/lifeContractBeforeSans=true 时已剔除 sans 的锁定）、"
                         + "scale（damageReductionScale）、damage、currentHealth。\n"
                         + "返回值：减伤率 r，本次损失 *= (1 - r)。两种时机（事件 / 血量写入）共用同一个公式。\n"
                         + "不做数值夹取。\n"
@@ -1419,8 +1420,9 @@ public final class FoxConfig {
         );
         sansLifeContractBeforeSans = cfg.getBoolean(
                 "lifeContractBeforeSans", "sans", sansLifeContractBeforeSans,
-                "true（默认）=残命之契先压制生命值，因此能获得正常减伤；"
-                        + "false=sans 先削减生命上限，残命之契将拿不到正常减伤。"
+                "残命之契的减伤是否按 sans 锁定前的真实生命上限计算。"
+                        + "true（默认）=剔除 sans 的生命上限锁定后计算，残命之契能获得正常减伤；"
+                        + "false=按 sans 锁定后的上限计算，满级残命之契的减伤会被压成 0。"
         );
         sansSaturationThreshold = cfg.getFloat(
                 "saturationThreshold", "sans", sansSaturationThreshold, 0f, 1f,

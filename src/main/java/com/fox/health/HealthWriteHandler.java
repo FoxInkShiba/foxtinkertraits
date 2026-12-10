@@ -126,17 +126,9 @@ public final class HealthWriteHandler {
         }
         if (TimingResolver.resolve(player, "lifecontract",
                 FoxConfig.lifeContractDamageTiming, 3) == 3) {
-            boolean suppress = hasSans && FoxConfig.sansLifeContractBeforeSans;
-            if (suppress) {
-                SansHandler.setSuppressLock(player, true);
-            }
-            try {
-                adjusted = LifeContractHandler.reduceHealthTarget(player, current, adjusted);
-            } finally {
-                if (suppress) {
-                    SansHandler.setSuppressLock(player, false);
-                }
-            }
+            // 减伤公式内部按 sans 锁定前的真实上限计算（见 LifeContractHandler），
+            // 不需要在这里临时摘掉 sans 的生命上限锁定。
+            adjusted = LifeContractHandler.reduceHealthTarget(player, current, adjusted);
         }
 
         if (HealthCapHelper.isTurtleActive(player)) {
