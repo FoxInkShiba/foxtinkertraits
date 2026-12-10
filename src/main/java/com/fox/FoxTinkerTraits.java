@@ -216,6 +216,9 @@ public class FoxTinkerTraits {
         MinecraftForge.EVENT_BUS.register(BlueHandler.class);
         MinecraftForge.EVENT_BUS.register(com.fox.handler.PurpleHandler.class);
         MinecraftForge.EVENT_BUS.register(com.fox.health.ArmorAbilityCache.class);
+        // 有血死亡兜底的事件兜底层：主拦截是 ASM 注入的 EntityPlayerMP#onDeath 入口钩子，
+        // 这里只兜「自己发死亡事件、绕过 onDeath」的模组。
+        MinecraftForge.EVENT_BUS.register(com.fox.health.FakeDeathGuard.class);
         MinecraftForge.EVENT_BUS.register(CounterHandler.class);
         MinecraftForge.EVENT_BUS.register(com.fox.handler.SoulboundHandler.class);
         // 不死玩家被绕过 World.removeEntity 的路径移出实体表时，兜底重新加入。

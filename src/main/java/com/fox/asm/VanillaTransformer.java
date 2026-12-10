@@ -21,7 +21,8 @@ import org.objectweb.asm.Opcodes;
  *   <li>{@code EntityLivingBase#func_70636_d}（onLivingUpdate）：让死亡动画的 deathTime 随时间衰减；</li>
  *   <li>{@code EntityLivingBase#func_70645_a} / {@code EntityPlayer#func_70645_a} /
  *       {@code EntityPlayerMP#func_70645_a}（onDeath）：换成 no_death_cancel 死亡事件钩子。
- *       玩家子类自己重写了 onDeath 并直接调用 ForgeHooks，只改基类对玩家无效；</li>
+ *       玩家子类自己重写了 onDeath 并直接调用 ForgeHooks，只改基类对玩家无效；
+ *       {@code EntityPlayerMP} 还在方法最开头注入「有血死亡兜底」入口钩子（假死时直接 return）；</li>
  *   <li>{@code EntityDataManager#func_187227_b}（set）：血量写入拦截；</li>
  *   <li>{@code Entity#func_180431_b}（isEntityInvulnerable）：本质放行；</li>
  *   <li>{@code EntityPlayer#func_70097_a}（attackEntityFrom）：本质的玩家侧放行（含创造免伤）；</li>
@@ -458,11 +459,38 @@ public class VanillaTransformer implements IClassTransformer {
         }
     }
 
-    /** {@code onDeath}：把 ForgeHooks.onLivingDeath 换成可使 no_death_cancel 伤害源免疫取消的版本。 */
-    private static final class OnDeathVisitor extends MethodVisitor {
+    /**
+     * {@code onDeath}：把 ForgeHooks.onLivingDeath 换成可使 no_death_cancel 伤害源免疫取消的版本；
+     * 玩家侧（{@link #transformEntityPlayerMP}）额外在方法入口注入有血死亡兜底。
+     */
+    private static final class OnDeathVisitor extends GuardMethodVisitor {
+
+        /** 是否在方法最开头注入「有血死亡兜底」入口钩子（只有 EntityPlayerMP 需要）。 */
+        private final boolean guardEntry;
 
         OnDeathVisitor(MethodVisitor mv) {
-            super(Opcodes.ASM5, mv);
+            this(mv, false);
+        }
+
+        OnDeathVisitor(MethodVisitor mv, boolean guardEntry) {
+            super(mv);
+            this.guardEntry = guardEntry;
+        }
+
+        @Override
+        public void visitCode() {
+            super.visitCode();
+            if (guardEntry) {
+                // if (VanillaHooks.blockPlayerDeath(this, cause)) return;
+                // 位置在 ForgeHooks.onLivingDeath 之前：假死时连 LivingDeathEvent 都不会发出，
+                // 不依赖其它模组事件监听的优先级/注册顺序。
+                super.visitVarInsn(Opcodes.ALOAD, 0);
+                super.visitVarInsn(Opcodes.ALOAD, 1);
+                super.visitMethodInsn(Opcodes.INVOKESTATIC, HOOK, "blockPlayerDeath",
+                        "(Lnet/minecraft/entity/player/EntityPlayerMP;Lnet/minecraft/util/DamageSource;)Z",
+                        false);
+                emitVoidGuardReturn();
+            }
         }
 
         @Override
@@ -511,8 +539,13 @@ public class VanillaTransformer implements IClassTransformer {
     }
 
     /**
-     * {@code EntityPlayerMP#onDeath}：服务端玩家死亡入口，同样直接调用
-     * {@code ForgeHooks.onLivingDeath}，必须替换成 no_death_cancel 钩子。
+     * {@code EntityPlayerMP#onDeath}：服务端玩家死亡入口。
+     *
+     * <ul>
+     *   <li>开头依次：有血死亡兜底入口钩子（假死时整个死亡流程直接 return，
+     *       连 {@code LivingDeathEvent} 都不发）；</li>
+     *   <li>再把 {@code ForgeHooks.onLivingDeath} 换成 no_death_cancel 钩子。</li>
+     * </ul>
      */
     private byte[] transformEntityPlayerMP(byte[] basicClass) {
         ClassReader reader = new ClassReader(basicClass);
@@ -526,7 +559,7 @@ public class VanillaTransformer implements IClassTransformer {
                     return null;
                 }
                 if (M_ON_DEATH.equals(methodName) && D_ON_DEATH.equals(desc)) {
-                    return new OnDeathVisitor(mv);
+                    return new OnDeathVisitor(mv, true);
                 }
                 return mv;
             }

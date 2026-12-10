@@ -324,6 +324,23 @@ public final class VanillaHooks {
     }
 
     /**
+     * {@code EntityPlayerMP#onDeath} 方法入口：有血死亡兜底（{@code [death] guardMode=2}）。
+     *
+     * <p>注入在方法最开头、连 {@code ForgeHooks.onLivingDeath} 都还没调用的位置：
+     * 返回 true 时整个死亡流程直接 return，{@code LivingDeathEvent} 不会被发出，
+     * 所以别的模组（哪怕同为 HIGHEST 且注册更早）的死亡监听、死亡界面包、死亡提示、
+     * 掉背包、死亡统计都不会发生 —— 不依赖任何事件监听顺序。
+     *
+     * <p>只处理服务端玩家真实血量 &gt; 0 的情况；真死（血量 ≤ 0）放行；
+     * 本模组 {@code no_death_cancel} 的效果伤害源按约定不可取消，同样放行。
+     *
+     * @return true = 跳过原版死亡流程；false = 正常死亡
+     */
+    public static boolean blockPlayerDeath(EntityPlayerMP self, DamageSource source) {
+        return com.fox.health.FakeDeathGuard.blockPlayerDeath(self, source);
+    }
+
+    /**
      * 原 Mixin：{@code MixinEntityPlayerAttack#fox$bypassCreativeImmunity}（字段 {@code @Redirect}）。
      *
      * <p>原版表达式是 {@code capabilities.disableDamage && !source.canHarmInCreative()}；

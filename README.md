@@ -428,6 +428,22 @@ long 哈希表去重、粒子按 `[explosion] particleLimit` 限流，大威力�
 - **原版类 ASM 注入**：不使用 Mixin，直接改写 `EntityLivingBase` / `EntityPlayer` / `Entity` /
   `EntityDataManager` / `World` / `WorldClient` 的字节码，实现半神/乌龟/残命之契的生命值修改、
   本质的无视拦截、灵魂绑定的防缴械，以及不死的 `getHealth` 下限。
+- **有血死亡兜底**：有些模组把「自己算一个 `newHealth` → `setHealth(newHealth)` → 用**局部变量**
+  `newHealth <= 0` 判死 → 直接 `onDeath`」当伤害手段。
+  本模组的生命值写入减伤在 `EntityDataManager.set(HEALTH, …)` 这层把致命写入抬回正数后，
+  对方那个局部变量仍是 0，于是照样触发死亡事件；而原版 `EntityPlayerMP#onDeath` 不检查真实血量，
+  会直接发死亡界面包、死亡提示、掉背包、记死亡次数，玩家真实血量却大于 0 ——
+  点「重生」时服务端发现 `getHealth() > 0` 直接 return，表现就是「死亡界面 + 点复活还在原地」，
+  不死图腾也不会触发（图腾判定在 `attackEntityFrom` 里，这条路径根本不过去）。
+  `com.fox.health.FakeDeathGuard` 按 `[death] guardMode` 处理，拦截分两层：
+  **主路径走 ASM** —— 钩子注入在 `EntityPlayerMP#onDeath` 方法最开头、`ForgeHooks.onLivingDeath`
+  之前，假死时整个死亡流程直接 `return`，连 `LivingDeathEvent` 都不会发出（所以不受别的模组监听
+  优先级/注册顺序影响，也不会出现「别人先看到这次假死并产生副作用」）；另有 `LivingDeathEvent`
+  监听兜底「自己发死亡事件、绕过 `onDeath`」的模组。
+  `1` = **完全不干预**（有血死亡照原版/别的模组的行为走）；`2` = **完全干预**（默认，只要服务端玩家
+  真实血量 > 0 就拦下）。判定条件是「服务端玩家 + 真实血量 > 0」；不想被干预就设 1。
+  真死（血量 ≤ 0）永远不拦；生物不处理（生物血量不为 0 时 `onDeath` 是很多模组的正常写法，
+  比如自杀和死亡演出，拦下来会让生物卡死）。
 - **副手自动攻击**：仿 RLCombat 引入玩家能力（Capability）记录副手攻击冷却，
   使副手工具能正确吃到自身的攻速与玩家来源（急迫、饰品等）的攻速加成。
 - **自定义实体 + 粒子**：苍球是注册进 `EntityRegistry` 的原版实体，服务端跑位移/吸引/伤害，

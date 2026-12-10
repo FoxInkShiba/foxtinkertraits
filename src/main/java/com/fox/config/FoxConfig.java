@@ -602,6 +602,28 @@ public final class FoxConfig {
      */
     public static boolean effectStorePersist = true;
 
+    /**
+     * 有生命值却触发死亡时的兜底模式（只有两个值）。
+     *
+     * <p>有些模组会「自己算一个目标血量 → 直接 {@code setHealth} → 用写入前的局部变量判死 →
+     * 直接调 {@code onDeath}」，完全不经过 {@code attackEntityFrom}。
+     * 本模组的写入层减伤把那次致命写入抬回正数后，对方那个局部变量仍然是 0，于是死亡照样触发；
+     * 而原版 {@code EntityPlayerMP#onDeath} 不检查真实血量，会发死亡界面包、死亡提示、掉背包、
+     * 记死亡次数，点「重生」时又因为 {@code getHealth() > 0} 被服务端拒绝 ——
+     * 表现就是「死亡界面 + 点复活还在原地」。
+     *
+     * <p>拦截方式：ASM 注入在 {@code EntityPlayerMP#onDeath} 方法入口直接 return（先于
+     * {@code ForgeHooks.onLivingDeath}，连 {@code LivingDeathEvent} 都不会发出去，不依赖其它模组
+     * 的事件监听优先级/注册顺序）；另有一个 {@code LivingDeathEvent} 监听兜底「自己发死亡事件、
+     * 绕过 {@code onDeath}」的模组。
+     *
+     * <p>1 = 完全不干预：有生命值却触发的死亡照原版/别的模组的行为走；<br>
+     * 2 = 完全干预（默认）：只要服务端玩家真实血量 &gt; 0，就拦下这次死亡。
+     * 只对玩家生效：生物在血量不为 0 时调 {@code onDeath} 是很多模组的正常写法（自杀、死亡演出），
+     * 拦下来会让生物卡死。真死（血量 ≤ 0）永远不拦。
+     */
+    public static int deathGuardMode = 2;
+
     private FoxConfig() {
     }
 
@@ -2332,9 +2354,31 @@ public final class FoxConfig {
                         + "默认开启。"
         );
 
+        deathGuardMode = cfg.getInt(
+                "guardMode", "death", deathGuardMode, 1, 2,
+                "有生命值却触发死亡时的兜底模式。\n"
+                        + "背景：有些模组会「自己算一个目标血量 → 直接 setHealth → 用写入前的局部变量判死 → "
+                        + "直接调 onDeath」，完全不经过 attackEntityFrom。"
+                        + "本模组的生命值写入减伤把那次致命写入抬回正数后，对方那个局部变量仍是 0，死亡照样触发；"
+                        + "而原版 EntityPlayerMP#onDeath 不检查真实血量，会发死亡界面包、死亡提示、掉背包、记死亡次数，"
+                        + "点「重生」时又因为真实血量 > 0 被服务端拒绝 —— 表现是「死亡界面 + 点复活还在原地」。\n"
+                        + "1 = 完全不干预：有生命值却触发的死亡照原版/别的模组的行为走。\n"
+                        + "2 = 完全干预（默认）：只要服务端玩家真实血量 > 0，就拦下这次死亡。\n"
+                        + "拦截在 ASM 注入的 EntityPlayerMP#onDeath 方法入口直接返回：先于任何死亡事件监听，"
+                        + "连 LivingDeathEvent 都不会发出，因此不受别的模组监听优先级/注册顺序影响；"
+                        + "另有一个事件监听兜底「自己发死亡事件、绕过 onDeath」的模组。\n"
+                        + "判定条件是「服务端玩家 + 真实血量 > 0」；不想被干预就设 1。\n"
+                        + "只对玩家生效：生物在血量不为 0 时调 onDeath 是很多模组的正常写法（自杀、死亡演出），"
+                        + "拦下来会让生物卡死。真死（血量 ≤ 0）永远不拦。"
+        );
+
         organizeCategory(cfg, "effecttable",
                 "效果表（effects.js）：词条脚本的运行时配置。改完脚本用 /foxtinkertraits reload 热重载。",
                 "requireOp", "persist");
+
+        organizeCategory(cfg, "death",
+                "死亡兜底：有生命值却触发死亡时取消死亡事件（防止别的模组绕过真实血量判死）。",
+                "guardMode");
 
         organizeCategory(cfg, "demigod", "半神：盔甲强化。",
                 "maxLevel", "freeModifiers", "items", "perLevel", "halveHealing", "formula");
