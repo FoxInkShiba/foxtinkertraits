@@ -1,0 +1,16 @@
+{
+  "armormodifier": "supergasmask_armor",
+  "text": [
+    {
+      "text": "满级防毒面具的升级版：负面效果一律无效。"
+    }
+  ],
+  "effects": [
+    "头盔专属",
+    "100% 取消负面效果",
+    "由满级防毒面具升级获得"
+  ],
+  "demoArmor": [
+    "conarm:helmet"
+  ]
+}

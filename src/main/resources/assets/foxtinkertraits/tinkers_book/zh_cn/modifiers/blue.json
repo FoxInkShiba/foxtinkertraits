@@ -1,0 +1,26 @@
+{
+  "modifier": "blue",
+  "text": [
+    {
+      "text": "「位相、黄昏、智慧之瞳」"
+    },
+    {
+      "text": "\n"
+    },
+    {
+      "text": "挥出苍球，把周围一切吸向球心。"
+    }
+  ],
+  "effects": [
+    "攻击概率生成苍球",
+    "吸引半径内的所有实体",
+    "重合活体持续受伤",
+    "多颗对拉时产生撕裂伤害",
+    "或许和赫球重合会产生些有意思的东西"
+  ],
+  "demoTool": [
+    "tconstruct:broadsword",
+    "tconstruct:cleaver",
+    "tconstruct:shuriken"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "modifier": "rooted",
+  "text": [
+    {
+      "text": "Targets you hit are rooted in place: no knockback, and at level 2 no movement at all."
+    }
+  ],
+  "effects": [
+    "Roots the target for 5 seconds",
+    "Level 1: knockback immunity",
+    "Level 2: also cannot move",
+    "Each hit refreshes the duration"
+  ],
+  "demoTool": [
+    "tconstruct:broadsword",
+    "tconstruct:cleaver",
+    "tconstruct:shuriken",
+    "tconstruct:arrow"
+  ]
+}

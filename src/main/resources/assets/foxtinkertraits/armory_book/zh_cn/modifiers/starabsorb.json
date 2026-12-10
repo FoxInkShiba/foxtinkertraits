@@ -1,0 +1,20 @@
+{
+  "armormodifier": "starabsorb_armor",
+  "text": [
+    {
+      "text": "挨打不白挨：原始伤害的一部分会记进恢复池，之后慢慢回血。"
+    }
+  ],
+  "effects": [
+    "受伤时按比例记入恢复池",
+    "之后每 tick 缓慢治疗",
+    "多件合并，死亡清空",
+    "太超模了，完全无法平衡（"
+  ],
+  "demoArmor": [
+    "conarm:helmet",
+    "conarm:chestplate",
+    "conarm:leggings",
+    "conarm:boots"
+  ]
+}

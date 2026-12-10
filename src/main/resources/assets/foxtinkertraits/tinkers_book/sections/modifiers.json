@@ -1,0 +1,42 @@
+[
+  {
+    "type": "modifier",
+    "data": "modifiers/counter.json"
+  },
+  {
+    "type": "modifier",
+    "data": "modifiers/autoattack.json"
+  },
+  {
+    "type": "modifier",
+    "data": "modifiers/weaponmaster.json"
+  },
+  {
+    "type": "modifier",
+    "data": "modifiers/multistrike.json"
+  },
+  {
+    "type": "modifier",
+    "data": "modifiers/rooted.json"
+  },
+  {
+    "type": "modifier",
+    "data": "modifiers/essence.json"
+  },
+  {
+    "type": "modifier",
+    "data": "modifiers/blue.json"
+  },
+  {
+    "type": "modifier",
+    "data": "modifiers/red.json"
+  },
+  {
+    "type": "modifier",
+    "data": "modifiers/purple.json"
+  },
+  {
+    "type": "modifier",
+    "data": "modifiers/sweetener.json"
+  }
+]

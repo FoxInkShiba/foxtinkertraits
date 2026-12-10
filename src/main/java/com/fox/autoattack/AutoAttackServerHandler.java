@@ -1,6 +1,6 @@
 package com.fox.autoattack;
 
-import com.fox.mixin.EntityLivingBaseAccessor;
+import com.fox.util.FoxFields;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -52,13 +52,12 @@ public final class AutoAttackServerHandler {
             return;
         }
 
-        EntityLivingBaseAccessor swingAccessor = (EntityLivingBaseAccessor) (Object) player;
-        int previousSwingTicks = swingAccessor.fox$getTicksSinceLastSwing();
+        int previousSwingTicks = FoxFields.getTicksSinceLastSwing(player);
 
         Runnable doAttack = () -> {
             if (!offhand) {
                 // 主手：沿用原版冷却周期
-                swingAccessor.fox$setTicksSinceLastSwing(
+                FoxFields.setTicksSinceLastSwing(player,
                         Math.max(previousSwingTicks, MathHelper.ceil(player.getCooldownPeriod()))
                 );
             }
@@ -86,7 +85,7 @@ public final class AutoAttackServerHandler {
             }
         } finally {
             if (!offhand) {
-                swingAccessor.fox$setTicksSinceLastSwing(previousSwingTicks);
+                FoxFields.setTicksSinceLastSwing(player, previousSwingTicks);
             }
         }
     }

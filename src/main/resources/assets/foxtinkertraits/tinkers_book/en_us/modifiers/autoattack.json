@@ -1,0 +1,18 @@
+{
+  "modifier": "autoattack",
+  "text": [
+    {
+      "text": "Hold left click and the tool keeps attacking whatever is under your crosshair at its own attack speed."
+    }
+  ],
+  "effects": [
+    "Attacks continuously while held",
+    "Uses the tool's attack speed",
+    "Works in the main and off hand"
+  ],
+  "demoTool": [
+    "tconstruct:broadsword",
+    "tconstruct:cleaver",
+    "tconstruct:pickaxe"
+  ]
+}

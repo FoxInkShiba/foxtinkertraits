@@ -1,8 +1,11 @@
 package com.fox.asm;
 
+import com.fox.effect.EffectTable;
 import com.fox.handler.WeaponMasterHandler;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.DamageSource;
 
 /**
  * 诸武精通的字节码注入钩子。
@@ -42,5 +45,30 @@ public final class WeaponMasterHook {
      */
     public static float modifyDamage(float damage, Entity projectileEntity, EntityLivingBase shooter) {
         return WeaponMasterHandler.modifyDamage(damage, projectileEntity, shooter);
+    }
+
+    /**
+     * 在匠魂远程武器的 {@code dealDamageRanged} 写入实体之前，把 attackType 缓存的
+     * 伤害源替换结果交给原逻辑。
+     *
+     * @param base    原本的伤害源（弹射物间接源）
+     * @param shooter 射手
+     * @return 替换后的伤害源；没有 attackType 时原样返回
+     */
+    public static DamageSource modifyRangedSource(DamageSource base, EntityLivingBase shooter) {
+        return EffectTable.takePendingAttackSource(shooter, base);
+    }
+
+    /**
+     * 匠魂进化等自行实现 {@code dealDamage} 的工具，在真正调用
+     * {@code attackEntityFrom} 前替换伤害源（法杖近战/远程都走这里）。
+     *
+     * @param weapon  武器堆栈
+     * @param attacker 攻击者
+     * @param base    工具原本的伤害源
+     * @return 替换后的伤害源；没有 attackType 时原样返回
+     */
+    public static DamageSource modifyToolSource(ItemStack weapon, EntityLivingBase attacker, DamageSource base) {
+        return EffectTable.takePendingAttackSource(attacker, base);
     }
 }

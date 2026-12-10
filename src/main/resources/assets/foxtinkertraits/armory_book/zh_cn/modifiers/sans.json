@@ -1,0 +1,20 @@
+{
+  "armormodifier": "sans_armor",
+  "text": [
+    {
+      "text": "残命之契满级后的极限形态：最大生命值上限锁为 1，但打不中你毫无意义。"
+    }
+  ],
+  "effects": [
+    "需要同一件盔甲上残命之契满级",
+    "生命上限锁定为 1",
+    "按最大生命值获得闪避概率",
+    "饱食度高于一半时闪避提升"
+  ],
+  "demoArmor": [
+    "conarm:helmet",
+    "conarm:chestplate",
+    "conarm:leggings",
+    "conarm:boots"
+  ]
+}

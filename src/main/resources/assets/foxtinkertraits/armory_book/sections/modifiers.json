@@ -1,0 +1,62 @@
+[
+  {
+    "type": "armormodifier",
+    "data": "modifiers/demigod.json"
+  },
+  {
+    "type": "armormodifier",
+    "data": "modifiers/turtle.json"
+  },
+  {
+    "type": "armormodifier",
+    "data": "modifiers/blossom.json"
+  },
+  {
+    "type": "armormodifier",
+    "data": "modifiers/lifecontract.json"
+  },
+  {
+    "type": "armormodifier",
+    "data": "modifiers/gasmask.json"
+  },
+  {
+    "type": "armormodifier",
+    "data": "modifiers/supergasmask.json"
+  },
+  {
+    "type": "armormodifier",
+    "data": "modifiers/piercingprotection.json"
+  },
+  {
+    "type": "armormodifier",
+    "data": "modifiers/starabsorb.json"
+  },
+  {
+    "type": "armormodifier",
+    "data": "modifiers/multilayerarmor.json"
+  },
+  {
+    "type": "armormodifier",
+    "data": "modifiers/sans.json"
+  },
+  {
+    "type": "armormodifier",
+    "data": "modifiers/elytraflight.json"
+  },
+  {
+    "type": "armormodifier",
+    "data": "modifiers/thruster.json"
+  },
+  {
+    "type": "armormodifier",
+    "data": "modifiers/slam.json"
+  },
+  {
+    "type": "armormodifier",
+    "data": "modifiers/undying.json"
+  },
+  {
+    "type": "armormodifier",
+    "data": "modifiers/sweetener.json"
+  }
+]

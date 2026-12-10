@@ -1,0 +1,18 @@
+{
+  "modifier": "essence",
+  "text": [
+    {
+      "text": "Attacks with this tool have a chance to slip past some special defenses."
+    }
+  ],
+  "effects": [
+    "Chance to ignore attack cancellation",
+    "Pierces creative immunity and invulnerability",
+    "Only for this tool's attacks"
+  ],
+  "demoTool": [
+    "tconstruct:broadsword",
+    "tconstruct:cleaver",
+    "tconstruct:frypan"
+  ]
+}

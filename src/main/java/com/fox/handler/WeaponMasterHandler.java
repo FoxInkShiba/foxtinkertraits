@@ -73,7 +73,7 @@ public final class WeaponMasterHandler {
         if (level <= 0) {
             return damage;
         }
-        return damage + bonusDamage(level, attack);
+        return damage + bonusDamage((EntityPlayer) shooter, level, attack, damage);
     }
 
     /**
@@ -105,13 +105,30 @@ public final class WeaponMasterHandler {
     }
 
     /**
-     * 计算诸武精通叠加到远程伤害上的额外值：等级 × perLevel × 玩家近战攻击力。
+     * 计算诸武精通叠加到远程伤害上的额外值。
+     *
+     * <p>配置了公式则用公式（返回额外伤害），否则用内置默认 {@code 等级 × perLevel × 玩家近战攻击力}。
      */
-    public static float bonusDamage(int level, float attack) {
-        if (level <= 0 || attack <= 0.0F) {
+    public static float bonusDamage(EntityPlayer shooter, int level, float attack, float damage) {
+        if (level <= 0) {
             return 0.0F;
         }
-        float ratio = Math.max(0.0F, Math.min(1.0F, FoxConfig.weaponMasterPerLevel));
+        double perLevel = FoxConfig.weaponMasterPerLevel;
+        Double fromFormula = com.fox.formula.FormulaEngine.eval(
+                com.fox.formula.FormulaEngine.WEAPONMASTER,
+                shooter,
+                com.fox.formula.Vars.of()
+                        .put("level", level)
+                        .put("perLevel", perLevel)
+                        .put("attack", attack)
+                        .put("damage", damage));
+        if (fromFormula != null) {
+            return (float) (double) fromFormula;
+        }
+        if (attack <= 0.0F) {
+            return 0.0F;
+        }
+        float ratio = Math.max(0.0F, Math.min(1.0F, (float) perLevel));
         return attack * ratio * level;
     }
 }

@@ -1,0 +1,24 @@
+{
+  "modifier": "weaponmaster",
+  "text": [
+    {
+      "text": "把近战的力量借给远程：投射物命中时额外附带一部分近战攻击力。"
+    },
+    {
+      "text": "\n"
+    },
+    {
+      "text": "这个词条强化在发射器（弓、弩）上：发射器带着它，射出的匠魂投射物命中时才会加伤害；弹射物本身不需要这个强化。"
+    }
+  ],
+  "effects": [
+    "远程命中附带近战攻击加成",
+    "等级越高加成越多",
+    "只对匠魂投射物生效"
+  ],
+  "demoTool": [
+    "tconstruct:shortbow",
+    "tconstruct:longbow",
+    "tconstruct:crossbow"
+  ]
+}

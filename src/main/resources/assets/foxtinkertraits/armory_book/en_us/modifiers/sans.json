@@ -1,0 +1,20 @@
+{
+  "armormodifier": "sans_armor",
+  "text": [
+    {
+      "text": "The extreme form after a max level Life Contract: max health is locked to 1, but it means nothing if nothing can hit you."
+    }
+  ],
+  "effects": [
+    "Requires max level Life Contract on the same piece",
+    "Max health locked to 1",
+    "Dodge chance based on max health",
+    "Higher while hunger is above half"
+  ],
+  "demoArmor": [
+    "conarm:helmet",
+    "conarm:chestplate",
+    "conarm:leggings",
+    "conarm:boots"
+  ]
+}

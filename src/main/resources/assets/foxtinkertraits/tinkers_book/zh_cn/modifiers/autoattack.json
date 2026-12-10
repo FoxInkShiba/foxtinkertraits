@@ -1,0 +1,18 @@
+{
+  "modifier": "autoattack",
+  "text": [
+    {
+      "text": "按住左键不放，工具就会按自身攻速自动攻击准星下的目标。"
+    }
+  ],
+  "effects": [
+    "按住左键持续攻击",
+    "按工具攻击速度结算",
+    "主副手均可使用"
+  ],
+  "demoTool": [
+    "tconstruct:broadsword",
+    "tconstruct:cleaver",
+    "tconstruct:pickaxe"
+  ]
+}

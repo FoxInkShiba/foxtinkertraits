@@ -1,0 +1,19 @@
+{
+  "armormodifier": "undying_armor",
+  "text": [
+    {
+      "text": "大多数情况下都不会都不会死了，大多数吧。"
+    }
+  ],
+  "effects": [
+    "生命值不会低于 1",
+    "死亡时间与死亡标记持续清零",
+    "不会被移出实体列表"
+  ],
+  "demoArmor": [
+    "conarm:helmet",
+    "conarm:chestplate",
+    "conarm:leggings",
+    "conarm:boots"
+  ]
+}

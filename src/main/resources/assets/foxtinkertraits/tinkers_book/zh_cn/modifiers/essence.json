@@ -1,0 +1,18 @@
+{
+  "modifier": "essence",
+  "text": [
+    {
+      "text": "用这把工具攻击时，有机会越过一些特殊防御。"
+    }
+  ],
+  "effects": [
+    "概率无视受击取消",
+    "可穿创造模式免伤与无敌",
+    "只对该工具的攻击生效"
+  ],
+  "demoTool": [
+    "tconstruct:broadsword",
+    "tconstruct:cleaver",
+    "tconstruct:frypan"
+  ]
+}

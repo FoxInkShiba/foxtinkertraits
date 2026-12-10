@@ -1,0 +1,20 @@
+{
+  "armormodifier": "multilayerarmor_armor",
+  "text": [
+    {
+      "text": "Overflow healing is not wasted: it condenses into a shield that blocks damage at a chosen stage."
+    }
+  ],
+  "effects": [
+    "Overflow healing becomes a shield",
+    "Slowly decays every second",
+    "Shown as absorption hearts",
+    "Modes change when the shield blocks"
+  ],
+  "demoArmor": [
+    "conarm:helmet",
+    "conarm:chestplate",
+    "conarm:leggings",
+    "conarm:boots"
+  ]
+}

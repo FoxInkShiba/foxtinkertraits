@@ -1,41 +1,54 @@
 package com.fox.health;
 
 import com.fox.config.FoxConfig;
+import com.fox.formula.FormulaEngine;
+import com.fox.formula.Vars;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraftforge.common.util.FakePlayer;
 
-import java.lang.reflect.Method;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Iterator;
 
 public final class HealthCapHelper {
 
-    private static final ThreadLocal<Boolean> PROCESSING = ThreadLocal.withInitial(() -> Boolean.FALSE);
+    private static final ThreadLocal<Integer> PROCESSING_DEPTH = ThreadLocal.withInitial(() -> 0);
     private static final ThreadLocal<Deque<RawHealthWrite>> RAW_HEALTH_WRITES = new ThreadLocal<>();
 
-    private static boolean checked = false;
-    private static Method getArmorAbilityLevel = null;
-
     public static boolean isProcessing() {
-        return PROCESSING.get();
+        return PROCESSING_DEPTH.get() > 0;
     }
 
-    public static void setProcessing(boolean value) {
-        PROCESSING.set(value);
+    public static void enterProcessing() {
+        PROCESSING_DEPTH.set(PROCESSING_DEPTH.get() + 1);
     }
 
-    public static void beginRawHealthWrite(EntityLivingBase entity, float target) {
+    public static void exitProcessing() {
+        int depth = PROCESSING_DEPTH.get() - 1;
+        if (depth <= 0) {
+            PROCESSING_DEPTH.remove();
+        } else {
+            PROCESSING_DEPTH.set(depth);
+        }
+    }
+
+    public static void beginRawHealthWrite(EntityLivingBase entity, double target) {
         Deque<RawHealthWrite> writes = RAW_HEALTH_WRITES.get();
         if (writes == null) {
             writes = new ArrayDeque<>();
             RAW_HEALTH_WRITES.set(writes);
         }
+        Iterator<RawHealthWrite> iterator = writes.iterator();
+        while (iterator.hasNext()) {
+            if (iterator.next().entity == entity) {
+                iterator.remove();
+            }
+        }
         writes.push(new RawHealthWrite(entity, target));
     }
 
-    public static Float consumeRawHealthTarget(EntityLivingBase entity) {
+    public static Double consumeRawHealthTarget(EntityLivingBase entity) {
         Deque<RawHealthWrite> writes = RAW_HEALTH_WRITES.get();
         if (writes == null) {
             return null;
@@ -69,116 +82,111 @@ public final class HealthCapHelper {
         }
     }
 
-    /**
-     * 返回半神的总比例。半神减少的是本次生命值修改量，
-     * 例如当前 20、目标 0、比例 0.5，实际只减少 10 点。
-     */
-    public static float getDemigodRatio(EntityPlayer player) {
+    public static boolean isDemigodActive(EntityPlayer player) {
         if (player instanceof FakePlayer) {
-            return 0f;
+            return false;
         }
-        int demigodLevel = getArmorAbilityLevel(player, "demigod_armor");
-        return demigodLevel > 0 ? demigodLevel * FoxConfig.demigodPerLevel : 0f;
+        return getArmorAbilityLevel(player, "demigod_armor") > 0;
     }
 
-    /**
-     * 返回乌龟的总比例。乌龟需要当前生命值不低于配置阈值；
-     * 低于阈值时返回 0，表示本次不生效。
-     */
-    public static float getTurtleRatio(EntityPlayer player) {
+    /** 乌龟是否处于生效状态：FakePlayer、最低生命值门槛、等级门槛都在这里判定。 */
+    public static boolean isTurtleActive(EntityPlayer player) {
         if (player instanceof FakePlayer) {
-            return 0f;
+            return false;
         }
         if (player.getHealth() < FoxConfig.turtleMinHealth) {
-            return 0f;
+            return false;
         }
-        int turtleLevel = getArmorAbilityLevel(player, "turtle_armor");
-        return turtleLevel > 0 ? turtleLevel * FoxConfig.turtlePerLevel : 0f;
+        return getArmorAbilityLevel(player, "turtle_armor") > 0;
     }
 
     public static int getArmorAbilityLevel(EntityPlayer player, String identifier) {
-        if (player == null || player instanceof FakePlayer) {
-            return 0;
-        }
-        Method m = getMethod();
-        if (m == null) {
-            return 0;
-        }
-        try {
-            return ((Number) m.invoke(null, player, identifier)).intValue();
-        } catch (Throwable ignored) {
-            return 0;
-        }
+        return ArmorAbilityCache.getLevel(player, identifier);
     }
 
     /**
-     * 半神规则：按比例削减本次生命值修改量。
+     * 半神：按比例削减本次生命值修改量。
      *
-     * <p>默认只削减"损失"（掉血）；开启 {@link FoxConfig#demigodHalveHealing} 后，
-     * "增加"（回血）也按同样比例削减。
+     * <p>配置里填了公式时用公式（返回减伤率 r），留空走内置默认 {@code level * perLevel}。
+     * 治愈路径只有开启 {@code halveHealing} 时才受 r 影响。
      */
-    public static float applyDemigod(float target, EntityLivingBase self, float ratio) {
-        float current = self.getHealth();
-        float delta = target - current;
-        float reductionRatio = clampRatio(ratio);
+    public static double applyDemigod(EntityPlayer player, double target) {
+        if (!isDemigodActive(player)) {
+            return target;
+        }
+        int level = getArmorAbilityLevel(player, "demigod_armor");
+        double current = player.getHealth();
+        double delta = target - current;
+        boolean heal = delta >= 0.0;
+        double perLevel = FoxConfig.demigodPerLevel;
 
-        if (delta >= 0) {
-            // 生命值增加（回血）：默认不削减，除非显式开启。
+        Double fromFormula = FormulaEngine.eval(
+                FormulaEngine.DEMIGOD,
+                player,
+                Vars.of()
+                        .put("level", level)
+                        .put("perLevel", perLevel)
+                        .put("loss", delta)
+                        .put("currentHealth", current)
+                        .put("isHeal", heal)
+                        .put("halveHealing", FoxConfig.demigodHalveHealing));
+        double r = fromFormula != null ? fromFormula : clampRatio(level * perLevel);
+
+        if (heal) {
             if (!FoxConfig.demigodHalveHealing) {
                 return target;
             }
-            return current + delta * (1.0F - reductionRatio);
+            return current + delta * (1.0 - r);
         }
-
-        float actualLoss = -delta;
-        float remainingLoss = actualLoss * (1.0F - reductionRatio);
-        return current - remainingLoss;
+        return current - (-delta) * (1.0 - r);
     }
 
     /**
-     * 乌龟规则：单次最多扣除当前生命值乘以配置比例。
-     * 目标值再低，也不会因为本次修改扣掉超过这个上限的生命值。
+     * 芝诺的乌龟：限制单次损失。
+     *
+     * <p>公式返回「允许的最大损失比例」r，本次掉血不超过 {@code currentHealth * r}；
+     * 留空走内置默认 {@code pow(perLevel, level)}。
      */
-    public static float applyTurtle(float target, EntityLivingBase self, float ratio) {
-        float current = self.getHealth();
-        float delta = target - current;
-
-        if (delta >= 0) {
+    public static double applyTurtle(EntityPlayer player, double target) {
+        if (!isTurtleActive(player)) {
             return target;
         }
+        int level = getArmorAbilityLevel(player, "turtle_armor");
+        double current = player.getHealth();
+        double delta = target - current;
+        if (delta >= 0.0) {
+            return target;
+        }
+        double loss = -delta;
+        double perLevel = FoxConfig.turtlePerLevel;
+        double defaultRatio = clampRatio(Math.pow(perLevel, level));
 
-        float maxLoss = current * clampRatio(ratio);
-        float actualLoss = Math.min(-delta, maxLoss);
+        Double fromFormula = FormulaEngine.eval(
+                FormulaEngine.TURTLE,
+                player,
+                Vars.of()
+                        .put("level", level)
+                        .put("perLevel", perLevel)
+                        .put("currentHealth", current)
+                        .put("loss", loss)
+                        .put("ratio", defaultRatio));
+        double ratio = fromFormula != null ? fromFormula : defaultRatio;
+
+        double maxLoss = current * ratio;
+        double actualLoss = Math.min(loss, maxLoss);
         return current - actualLoss;
     }
 
-    private static float clampRatio(float ratio) {
-        return Math.max(0.0F, Math.min(1.0F, ratio));
-    }
-
-    private static Method getMethod() {
-        if (!checked) {
-            checked = true;
-            try {
-                Class<?> helper = Class.forName("c4.conarm.common.armor.utils.ArmorHelper");
-                getArmorAbilityLevel = helper.getMethod(
-                        "getArmorAbilityLevel",
-                        EntityPlayer.class,
-                        String.class
-                );
-            } catch (Throwable t) {
-                getArmorAbilityLevel = null;
-            }
-        }
-        return getArmorAbilityLevel;
+    private static double clampRatio(double ratio) {
+        return Math.max(0.0, Math.min(1.0, ratio));
     }
 
     private static final class RawHealthWrite {
         private final EntityLivingBase entity;
-        private final float target;
+        private final double target;
         private boolean consumed;
 
-        private RawHealthWrite(EntityLivingBase entity, float target) {
+        private RawHealthWrite(EntityLivingBase entity, double target) {
             this.entity = entity;
             this.target = target;
         }

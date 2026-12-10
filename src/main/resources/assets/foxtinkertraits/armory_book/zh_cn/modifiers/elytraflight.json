@@ -1,0 +1,17 @@
+{
+  "armormodifier": "elytraflight_armor",
+  "text": [
+    {
+      "text": "胸甲专属。穿上它就能像鞘翅一样滑翔，还能翻跟头、倒着飞。"
+    }
+  ],
+  "effects": [
+    "胸甲专属",
+    "按原版鞘翅方式起飞滑翔",
+    "等级降低空气阻力、提高极速",
+    "解锁 ±90° 俯仰限制"
+  ],
+  "demoArmor": [
+    "conarm:chestplate"
+  ]
+}

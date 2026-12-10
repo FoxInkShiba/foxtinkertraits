@@ -1,0 +1,19 @@
+{
+  "armormodifier": "piercingprotection_armor",
+  "text": [
+    {
+      "text": "A counter to armor-piercing damage: wither, magic, fall, fire and drowning no longer land in full."
+    }
+  ],
+  "effects": [
+    "Reduces damage that ignores armor",
+    "A percentage per level",
+    "Each piece applies and stacks"
+  ],
+  "demoArmor": [
+    "conarm:helmet",
+    "conarm:chestplate",
+    "conarm:leggings",
+    "conarm:boots"
+  ]
+}

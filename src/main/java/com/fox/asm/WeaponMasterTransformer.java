@@ -10,7 +10,7 @@ import org.objectweb.asm.Opcodes;
 /**
  * 匠魂（TConstruct）投射物的字节码改写器。
  *
- * 直接改写匠魂的类，不依赖 Mixin 及其加载时机。负责三处改动：
+ * 直接改写匠魂的类，不依赖 Mixin 及其加载时机。负责四处改动：
  * <ul>
  *   <li>{@code EntityProjectileBase.onHitEntity} 头部：调用
  *       {@link WeaponMasterHook#capture(net.minecraft.entity.Entity)}，
@@ -21,7 +21,9 @@ import org.objectweb.asm.Opcodes;
  *       且不调 super 的类型，如匠魂进化的魔法飞弹）；</li>
  *   <li>{@code ProjectileCore.dealDamageRanged}：把最终伤害在写入实体前经
  *       {@link WeaponMasterHook#modifyDamage} 叠加诸武精通加成，
- *       并记录该伤害供多重打击的额外段数复用。</li>
+ *       记录该伤害供多重打击的额外段数复用，并把 attackType 缓存的伤害源替换进来；</li>
+ *   <li>匠魂进化 {@code DamageUtils.attackEntityWithTool}：法杖近战/远程都从这里结算，
+ *       在方法入口替换 attackType 伤害源。</li>
  * </ul>
  *
  * 该 Transformer 通过 {@code FoxCorePlugin.getASMTransformerClass()} 注册，
@@ -34,6 +36,14 @@ public class WeaponMasterTransformer implements IClassTransformer {
             "slimeknights.tconstruct.library.entity.EntityProjectileBase";
     private static final String TARGET_PROJECTILE_CORE =
             "slimeknights.tconstruct.library.tools.ranged.ProjectileCore";
+
+    /**
+     * 匠魂进化的伤害工具类。法杖的 {@code dealDamage}/{@code dealDamageRanged}
+     * 自己构造伤害源并走这里，不经过 {@code ToolCore.dealDamage}，所以需要在
+     * {@code attackEntityWithTool} 入口替换成 attackType 生成的伤害源。
+     */
+    private static final String TARGET_TCONEVO_DAMAGE_UTILS =
+            "xyz.phanta.tconevo.util.DamageUtils";
 
     /**
      * 额外需要注入 {@code dealDamageRanged} 的发射器类。
@@ -59,6 +69,15 @@ public class WeaponMasterTransformer implements IClassTransformer {
      */
     private static final String TARGET_MAGIC_MISSILE =
             "xyz.phanta.tconevo.entity.EntityMagicMissile";
+
+    /** 本 transformer 会改写的类（点号名）。离线校验工具通过反射读取此表。 */
+    public static final String[] TARGETS = {
+            TARGET_PROJECTILE_ENTITY,
+            TARGET_PROJECTILE_CORE,
+            "xyz.phanta.tconevo.item.tool.ItemToolSceptre",
+            TARGET_TCONEVO_DAMAGE_UTILS,
+            TARGET_MAGIC_MISSILE
+    };
 
     private static final String ON_UPDATE_DESC = "()V";
     private static final String ON_HIT_SOMETHING_DESC = "()V";
@@ -94,8 +113,14 @@ public class WeaponMasterTransformer implements IClassTransformer {
         if (TARGET_PROJECTILE_ENTITY.equals(target)) {
             return transformProjectileEntity(basicClass);
         }
-        if (TARGET_PROJECTILE_CORE.equals(target) || isExtraRangedTarget(target)) {
-            return transformDealDamageRanged(basicClass);
+        if (TARGET_PROJECTILE_CORE.equals(target)) {
+            return transformDealDamageRanged(basicClass, true);
+        }
+        if (isExtraRangedTarget(target)) {
+            return transformDealDamageRanged(basicClass, false);
+        }
+        if (TARGET_TCONEVO_DAMAGE_UTILS.equals(target)) {
+            return transformTconEvoDamageUtils(basicClass);
         }
         if (TARGET_MAGIC_MISSILE.equals(target)) {
             return transformMagicMissile(basicClass);
@@ -274,7 +299,7 @@ public class WeaponMasterTransformer implements IClassTransformer {
      * <p>参数槽约定（与 {@code ProjectileCore.dealDamageRanged} 及 {@code ItemToolSceptre} 一致）：
      * {@code 0=this, 1=stack, 2=projectile, 3=EntityLivingBase(player/shooter), 4=entity(target), 5=damage}。
      */
-    private byte[] transformDealDamageRanged(byte[] basicClass) {
+    private byte[] transformDealDamageRanged(byte[] basicClass, boolean replaceSource) {
         ClassReader reader = new ClassReader(basicClass);
         ClassWriter writer = new SafeClassWriter(reader, ClassWriter.COMPUTE_MAXS);
         ClassVisitor visitor = new ClassVisitor(Opcodes.ASM5, writer) {
@@ -293,6 +318,17 @@ public class WeaponMasterTransformer implements IClassTransformer {
                 return new MethodVisitor(Opcodes.ASM5, mv) {
                     @Override
                     public void visitVarInsn(int opcode, int var) {
+                        // 远程伤害源加载（ProjectileCore 的局部变量 6）替换为 attackType 生成源。
+                        // ItemToolSceptre 等自行构造伤害源、走 DamageUtils 的目标不在此处理。
+                        if (replaceSource && opcode == Opcodes.ALOAD && var == 6) {
+                            super.visitVarInsn(Opcodes.ALOAD, 6);
+                            super.visitVarInsn(Opcodes.ALOAD, 3);
+                            super.visitMethodInsn(Opcodes.INVOKESTATIC, HOOK, "modifyRangedSource",
+                                    "(Lnet/minecraft/util/DamageSource;"
+                                            + "Lnet/minecraft/entity/EntityLivingBase;)"
+                                            + "Lnet/minecraft/util/DamageSource;", false);
+                            return;
+                        }
                         // 命中攻击写入前的伤害加载（FLOAD 5），替换为 hook 修正值。
                         if (opcode == Opcodes.FLOAD && var == 5) {
                             super.visitVarInsn(Opcodes.FLOAD, 5);
@@ -315,6 +351,55 @@ public class WeaponMasterTransformer implements IClassTransformer {
         reader.accept(visitor, ClassReader.EXPAND_FRAMES);
         return writer.toByteArray();
     }
+
+    /**
+     * 匠魂进化的 {@code DamageUtils.attackEntityWithTool}：所有法杖近战/远程最终都
+     * 在方法内用参数里的 {@code DamageSource} 调用 {@code attackEntityFrom}。
+     * 在方法入口把局部变量 3（伤害源）替换成 attackType 生成源。
+     *
+     * <p>参数槽：{@code 0=attacker, 1=weapon, 2=target, 3=damageSource, 4=amount}。
+     */
+    private byte[] transformTconEvoDamageUtils(byte[] basicClass) {
+        ClassReader reader = new ClassReader(basicClass);
+        ClassWriter writer = new SafeClassWriter(reader, ClassWriter.COMPUTE_MAXS);
+        ClassVisitor visitor = new ClassVisitor(Opcodes.ASM5, writer) {
+            @Override
+            public MethodVisitor visitMethod(int access, String name, String desc,
+                                             String signature, String[] exceptions) {
+                MethodVisitor mv = super.visitMethod(access, name, desc, signature, exceptions);
+                if (mv == null) {
+                    return null;
+                }
+                boolean target = "attackEntityWithTool".equals(name)
+                        && TCONEVO_ATTACK_DESC.equals(desc);
+                if (!target) {
+                    return mv;
+                }
+                return new MethodVisitor(Opcodes.ASM5, mv) {
+                    @Override
+                    public void visitCode() {
+                        super.visitCode();
+                        // dmgSrc = WeaponMasterHook.modifyToolSource(weapon, attacker, dmgSrc);
+                        super.visitVarInsn(Opcodes.ALOAD, 1);
+                        super.visitVarInsn(Opcodes.ALOAD, 0);
+                        super.visitVarInsn(Opcodes.ALOAD, 3);
+                        super.visitMethodInsn(Opcodes.INVOKESTATIC, HOOK, "modifyToolSource",
+                                "(Lnet/minecraft/item/ItemStack;"
+                                        + "Lnet/minecraft/entity/EntityLivingBase;"
+                                        + "Lnet/minecraft/util/DamageSource;)"
+                                        + "Lnet/minecraft/util/DamageSource;", false);
+                        super.visitVarInsn(Opcodes.ASTORE, 3);
+                    }
+                };
+            }
+        };
+        reader.accept(visitor, ClassReader.EXPAND_FRAMES);
+        return writer.toByteArray();
+    }
+
+    private static final String TCONEVO_ATTACK_DESC =
+            "(Lnet/minecraft/entity/EntityLivingBase;Lnet/minecraft/item/ItemStack;"
+                    + "Lnet/minecraft/entity/Entity;Lnet/minecraft/util/DamageSource;F)Z";
 
     /**
      * 覆盖 getCommonSuperClass，避免类加载期触发目标类解析。

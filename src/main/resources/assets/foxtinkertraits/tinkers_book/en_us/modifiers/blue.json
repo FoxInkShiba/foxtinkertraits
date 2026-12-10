@@ -1,0 +1,26 @@
+{
+  "modifier": "blue",
+  "text": [
+    {
+      "text": "「Phase, Twilight, Eye of Wisdom」"
+    },
+    {
+      "text": "\n"
+    },
+    {
+      "text": "Curl your fingers and an orb of Blue pulls everything into its core."
+    }
+  ],
+  "effects": [
+    "Attacks may cast an orb of Blue",
+    "Pulls all entities within its radius inward",
+    "Overlapping living entities keep taking damage",
+    "Opposing orbs tear the target apart",
+    "Maybe overlapping with a Red orb will produce something interesting"
+  ],
+  "demoTool": [
+    "tconstruct:broadsword",
+    "tconstruct:cleaver",
+    "tconstruct:shuriken"
+  ]
+}

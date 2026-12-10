@@ -1,0 +1,16 @@
+{
+  "armormodifier": "supergasmask_armor",
+  "text": [
+    {
+      "text": "The upgraded Gas Mask: negative effects simply do not apply."
+    }
+  ],
+  "effects": [
+    "Helmet only",
+    "100% chance to cancel negative effects",
+    "Upgraded from a max level Gas Mask"
+  ],
+  "demoArmor": [
+    "conarm:helmet"
+  ]
+}

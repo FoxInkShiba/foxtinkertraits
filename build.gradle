@@ -1,19 +1,16 @@
 buildscript {
     repositories {
         maven { url = 'https://maven.minecraftforge.net/' }
-        maven { url = 'https://repo.spongepowered.org/maven' }
         mavenCentral()
     }
     dependencies {
         classpath 'net.minecraftforge.gradle:ForgeGradle:3.+'
-        classpath 'org.spongepowered:mixingradle:0.7-SNAPSHOT'
     }
 }
 
 apply plugin: 'net.minecraftforge.gradle'
 apply plugin: 'eclipse'
 apply plugin: 'maven-publish'
-apply plugin: 'org.spongepowered.mixin'
 
 version = '1.0'
 group = 'com.fox'
@@ -37,9 +34,7 @@ minecraft {
             workingDirectory project.file('run')
             property 'forge.logging.markers', 'SCAN,REGISTRIES,REGISTRYDUMP'
             property 'forge.logging.console.level', 'debug'
-            property 'mixin.debug.export', 'true'
             property 'fml.coreMods.load', 'com.fox.FoxCorePlugin'
-            property 'mixin.env.disableRefMap', 'true'
         }
         server {
             workingDirectory project.file('run')
@@ -51,35 +46,34 @@ minecraft {
 }
 
 repositories {
-    maven { url = 'https://repo.spongepowered.org/maven' }
     mavenCentral()
 }
 
 dependencies {
     minecraft 'net.minecraftforge:forge:1.12.2-14.23.5.2864'
-    compile('org.spongepowered:mixin:0.8.5') {
-        exclude module: 'guava'
-        exclude module: 'commons-io'
-        exclude module: 'gson'
-    }
-    compile fileTree(dir: 'libs', include: ['*.jar'])
+
+    // 匠魂 / 匠魂盔甲 / 匠魂怀古等编译期依赖。
+    // libs 里的 Mixin 与 ForgeGradle 自身 jar 不参与编译（项目已不使用 Mixin），
+    // 否则 Mixin 注解处理器会被自动加载并在构建日志里报版本信息。
+    compile fileTree(dir: 'libs', include: ['*.jar'], exclude: [
+            '!mixinbooter-*.jar',
+            'mixin-*.jar',
+            'ForgeGradle-*.jar'
+    ])
 }
 
-mixin {
-    add sourceSets.main, 'mixins.fox.refmap.json'
-}
-
+// 已完全移除 Mixin：不再打包 org.spongepowered，也不再生成 refmap。
+// CoreMod 只注册三个 ASM transformer（见 FoxCorePlugin）。
 jar {
     manifest {
         attributes(
                 "FMLCorePlugin": "com.fox.FoxCorePlugin",
                 "FMLCorePluginContainsFMLMod": "true",
-                "MixinConfigs": "mixins.fox.json",
-                "TweakClass": "org.spongepowered.asm.launch.MixinTweaker",
-                "TweakOrder": "0",
                 "ForceLoadAsMod": "true"
         )
     }
 }
 
+// reobfJar 会把 jar 内的 MC 类按 SRG 映射重命名。
+// 我们手写的 transformer 里硬编码的正是 SRG 名，因此改写的目标在发布包里能对上。
 jar.finalizedBy('reobfJar')

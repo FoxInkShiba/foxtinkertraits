@@ -1,0 +1,24 @@
+{
+  "modifier": "purple",
+  "text": [
+    {
+      "text": "「九纲、偏光、乌与声明，表里之间」"
+    },
+    {
+      "text": "\n"
+    },
+    {
+      "text": "没有力，只有抹消：被茈球卷入的实体每 tick 被抹消。"
+    }
+  ],
+  "effects": [
+    "前方生成、飞向视线末端",
+    "卷住碰撞箱内的实体并吸向球心",
+    "绝对伤害很强，但还是不够绝对"
+  ],
+  "demoTool": [
+    "tconstruct:broadsword",
+    "tconstruct:cleaver",
+    "tconstruct:shuriken"
+  ]
+}

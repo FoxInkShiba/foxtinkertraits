@@ -1,0 +1,18 @@
+{
+  "modifier": "sweetener",
+  "text": [
+    {
+      "text": "Maybe it can give you a little something sweet."
+    }
+  ],
+  "effects": [
+    "+1 modifier slot per level",
+    "Up to 10 levels",
+    "Applying it costs no modifier slot"
+  ],
+  "demoTool": [
+    "tconstruct:broadsword",
+    "tconstruct:cleaver",
+    "tconstruct:pickaxe"
+  ]
+}

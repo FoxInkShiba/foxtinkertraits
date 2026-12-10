@@ -1,0 +1,24 @@
+{
+  "modifier": "multistrike",
+  "text": [
+    {
+      "text": "The projectile lodges in its target, strikes again and again, then flies on."
+    },
+    {
+      "text": "\n"
+    },
+    {
+      "text": "Applied to the projectile (arrow, bolt, shuriken, ...): any launcher firing that projectile gets the repeated strikes; the launcher itself does not need it."
+    }
+  ],
+  "effects": [
+    "Lodges and strikes repeatedly",
+    "Level sets pierce count, duration and extra hits",
+    "Continues flying afterwards"
+  ],
+  "demoTool": [
+    "tconstruct:arrow",
+    "tconstruct:bolt",
+    "tconstruct:shuriken"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "armormodifier": "lifecontract_armor",
+  "text": [
+    {
+      "text": "Trade your current max health for precious damage reduction; at max level you are left with only 1 point."
+    }
+  ],
+  "effects": [
+    "Limits current max health",
+    "Max health becomes 1 at max level",
+    "Damage reduction scales with level"
+  ],
+  "demoArmor": [
+    "conarm:helmet",
+    "conarm:chestplate",
+    "conarm:leggings",
+    "conarm:boots"
+  ]
+}

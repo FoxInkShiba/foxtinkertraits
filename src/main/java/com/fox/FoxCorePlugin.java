@@ -1,23 +1,31 @@
 package com.fox;
 
 import net.minecraftforge.fml.relauncher.IFMLLoadingPlugin;
-import org.spongepowered.asm.mixin.Mixins;
 
 import javax.annotation.Nullable;
 import java.util.Map;
 
+/**
+ * CoreMod 入口：只负责注册 ASM transformer。
+ *
+ * <p>项目已完全移除 Mixin，因此这里不再解析配置、也不再注册 Mixin 配置。
+ * 不死词条的开关由 {@code VanillaHooks} 在运行期按 {@code FoxConfig.undyingEnabled}
+ * 自行短路，不依赖类加载期读取配置文件。
+ */
 @IFMLLoadingPlugin.MCVersion("1.12.2")
 @IFMLLoadingPlugin.Name("FoxTinkerTraits")
 @IFMLLoadingPlugin.SortingIndex(1001)
 public class FoxCorePlugin implements IFMLLoadingPlugin {
 
-    public FoxCorePlugin() {
-        System.out.println("[FoxTinkerTraits] CoreMod loaded");
-    }
-
     @Override
     public String[] getASMTransformerClass() {
-        return new String[] { "com.fox.asm.WeaponMasterTransformer" };
+        return new String[] {
+                "com.fox.asm.WeaponMasterTransformer",
+                "com.fox.asm.SoulboundTransformer",
+                "com.fox.asm.PlayerListTransformer",
+                "com.fox.asm.VanillaTransformer",
+                "com.fox.asm.EffectTransformer"
+        };
     }
 
     @Override
@@ -33,8 +41,6 @@ public class FoxCorePlugin implements IFMLLoadingPlugin {
 
     @Override
     public void injectData(Map<String, Object> data) {
-        Mixins.addConfiguration("mixins.fox.json");
-        System.out.println("[FoxTinkerTraits] Mixin configuration registered");
     }
 
     @Override

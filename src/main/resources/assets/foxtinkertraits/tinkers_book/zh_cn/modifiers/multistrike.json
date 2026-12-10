@@ -1,0 +1,24 @@
+{
+  "modifier": "multistrike",
+  "text": [
+    {
+      "text": "命中后在目标身上滞留补打，打完再继续飞向下一个目标。"
+    },
+    {
+      "text": "\n"
+    },
+    {
+      "text": "这个词条强化在弹射物（箭矢、弩箭、手里剑等）上：任意发射器射出带词条的弹射物都会生效，发射器本身不需要这个强化。"
+    }
+  ],
+  "effects": [
+    "命中后滞留并连续补伤",
+    "等级决定穿透数、滞留时间与补打次数",
+    "补打结束后继续飞行"
+  ],
+  "demoTool": [
+    "tconstruct:arrow",
+    "tconstruct:bolt",
+    "tconstruct:shuriken"
+  ]
+}

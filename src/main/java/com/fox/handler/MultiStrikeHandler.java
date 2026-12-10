@@ -150,6 +150,10 @@ public final class MultiStrikeHandler {
         if (level <= 0) {
             return;
         }
+        int pierceCount = countFromFormula(
+                com.fox.formula.FormulaEngine.MULTISTRIKE_PIERCE, shooter, level);
+        int hitCount = countFromFormula(
+                com.fox.formula.FormulaEngine.MULTISTRIKE_HITS, shooter, level);
 
         NBTTagCompound state = getState(projectile);
 
@@ -164,7 +168,7 @@ public final class MultiStrikeHandler {
         // 本投射物的首次命中：初始化穿透次数（只写一次，之后不再重置）。
         if (!state.getBoolean(KEY_INITIALIZED)) {
             state.setBoolean(KEY_INITIALIZED, true);
-            state.setInteger(KEY_PIERCE_LEFT, level);
+            state.setInteger(KEY_PIERCE_LEFT, pierceCount);
         }
 
         long now = System.currentTimeMillis();
@@ -193,8 +197,8 @@ public final class MultiStrikeHandler {
         state.setInteger(KEY_TARGET, targetId);
         // 无敌帧重置作用在活体本体上（多部位实体时即 parent）。
         state.setInteger(KEY_PARENT, living.getEntityId());
-        // 滞留期还要补打 level 次（连同首次命中，共 level+1 次）。
-        state.setInteger(KEY_HITS_LEFT, level);
+        // 滞留期还要补打 hitCount 次（连同首次命中，共 hitCount+1 次伤害）。
+        state.setInteger(KEY_HITS_LEFT, hitCount);
         state.setInteger(KEY_HIT_INDEX, 0);
         float base = lastDamage > 0.0F ? lastDamage : 0.0F;
         state.setFloat(KEY_BASE_DAMAGE, base);
@@ -325,6 +329,25 @@ public final class MultiStrikeHandler {
         return state.getBoolean(KEY_LODGING) || state.getBoolean(KEY_SKIP_REMOVAL);
     }
 
+    /**
+     * 整数型公式槽位（补打次数 / 穿透数）。留空时原样返回 {@code level}。
+     */
+    private static int countFromFormula(String key, EntityLivingBase shooter, int level) {
+        int maxLevel = Math.max(1, FoxConfig.multiStrikeMaxLevel);
+        net.minecraft.entity.player.EntityPlayer player = shooter instanceof net.minecraft.entity.player.EntityPlayer
+                ? (net.minecraft.entity.player.EntityPlayer) shooter
+                : null;
+        Double fromFormula = com.fox.formula.FormulaEngine.eval(
+                key,
+                player,
+                com.fox.formula.Vars.of()
+                        .put("level", level)
+                        .put("maxLevel", maxLevel));
+        return fromFormula != null
+                ? com.fox.formula.FormulaEngine.toCount(fromFormula)
+                : level;
+    }
+
     private static void dealExtraHit(EntityProjectileBase projectile, Entity hitEntity,
                                      EntityLivingBase living, NBTTagCompound state, ItemStack ammoStack) {
         float base = state.getFloat(KEY_BASE_DAMAGE);
@@ -332,8 +355,27 @@ public final class MultiStrikeHandler {
             return;
         }
         int index = state.getInteger(KEY_HIT_INDEX);
-        float multiplier = (float) Math.pow(FoxConfig.multiStrikeDamageMultiplier, index + 1);
-        float damage = base * multiplier;
+        double multiplier = FoxConfig.multiStrikeDamageMultiplier;
+        int level = getLevel(ammoStack);
+
+        // 默认：baseDamage * multiplier^(index+1)（index 从 0 开始，公式里 index 从 1 开始）。
+        float damage;
+        Double fromFormula = com.fox.formula.FormulaEngine.eval(
+                com.fox.formula.FormulaEngine.MULTISTRIKE_DAMAGE,
+                projectile.shootingEntity instanceof net.minecraft.entity.player.EntityPlayer
+                        ? (net.minecraft.entity.player.EntityPlayer) projectile.shootingEntity
+                        : null,
+                com.fox.formula.Vars.of()
+                        .put("baseDamage", base)
+                        .put("index", index + 1)
+                        .put("multiplier", multiplier)
+                        .put("level", level));
+        if (fromFormula != null) {
+            damage = (float) (double) fromFormula;
+        } else {
+            float step = (float) Math.pow(multiplier, index + 1);
+            damage = base * step;
+        }
         if (damage <= 0.0F) {
             return;
         }

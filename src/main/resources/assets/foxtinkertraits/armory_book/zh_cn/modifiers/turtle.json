@@ -1,0 +1,19 @@
+{
+  "armormodifier": "turtle_armor",
+  "text": [
+    {
+      "text": "在半神之上再加一道闸：单次掉血永远不会超过当前生命值的一定比例，万分强力（。"
+    }
+  ],
+  "effects": [
+    "需要半神前置",
+    "单次掉血不超过当前生命值的比例",
+    "等级越高允许的比例越小"
+  ],
+  "demoArmor": [
+    "conarm:helmet",
+    "conarm:chestplate",
+    "conarm:leggings",
+    "conarm:boots"
+  ]
+}

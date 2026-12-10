@@ -1,0 +1,19 @@
+{
+  "armormodifier": "blossom_armor",
+  "text": [
+    {
+      "text": "Intact armor spends its own maximum durability to absorb a flat amount of damage; broken armor stops working."
+    }
+  ],
+  "effects": [
+    "Only works while the armor is unbroken",
+    "Flat reduction based on max durability",
+    "Stacks across pieces"
+  ],
+  "demoArmor": [
+    "conarm:helmet",
+    "conarm:chestplate",
+    "conarm:leggings",
+    "conarm:boots"
+  ]
+}

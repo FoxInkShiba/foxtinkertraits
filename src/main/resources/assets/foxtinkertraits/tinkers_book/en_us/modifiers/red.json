@@ -1,0 +1,26 @@
+{
+  "modifier": "red",
+  "text": [
+    {
+      "text": "「Phase, Paramita, Pillar of Light」"
+    },
+    {
+      "text": "\n"
+    },
+    {
+      "text": "The reverse of Blue: an orb of Red pushes outward and shreds everything inside its radius."
+    }
+  ],
+  "effects": [
+    "Attacks may cast an orb of Red",
+    "Pushes entities away from its core",
+    "Living entities take constant tear damage",
+    "Extremely strong against Blue",
+    "Maybe overlapping with a Blue orb will produce something interesting"
+  ],
+  "demoTool": [
+    "tconstruct:broadsword",
+    "tconstruct:cleaver",
+    "tconstruct:shuriken"
+  ]
+}

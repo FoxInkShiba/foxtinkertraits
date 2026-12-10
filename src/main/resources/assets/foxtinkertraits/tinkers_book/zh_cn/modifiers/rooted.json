@@ -1,0 +1,20 @@
+{
+  "modifier": "rooted",
+  "text": [
+    {
+      "text": "被命中的目标会被钉在原地，连击退都免疫，等级够时动都动不了。"
+    }
+  ],
+  "effects": [
+    "命中后扎根 5 秒",
+    "1 级免疫击退",
+    "2 级额外无法移动",
+    "每次命中刷新持续时间"
+  ],
+  "demoTool": [
+    "tconstruct:broadsword",
+    "tconstruct:cleaver",
+    "tconstruct:shuriken",
+    "tconstruct:arrow"
+  ]
+}

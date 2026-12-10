@@ -1,0 +1,18 @@
+{
+  "armormodifier": "thruster_armor",
+  "text": [
+    {
+      "text": "Boots only. Double-tap jump in midair to burn rocket fuel and thrust straight up."
+    }
+  ],
+  "effects": [
+    "Boots only",
+    "Double-tap jump, then hold to rise",
+    "With an elytra the fuel boosts the glide",
+    "With an elytra, sneak for vertical thrust",
+    "Doubled thrust while falling"
+  ],
+  "demoArmor": [
+    "conarm:boots"
+  ]
+}

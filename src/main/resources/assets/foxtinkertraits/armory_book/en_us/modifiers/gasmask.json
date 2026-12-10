@@ -1,0 +1,16 @@
+{
+  "armormodifier": "gasmask_armor",
+  "text": [
+    {
+      "text": "Helmet only. A filter between you and every debuff trying to land."
+    }
+  ],
+  "effects": [
+    "Helmet only",
+    "Chance per level to cancel negative effects",
+    "10% per level by default"
+  ],
+  "demoArmor": [
+    "conarm:helmet"
+  ]
+}

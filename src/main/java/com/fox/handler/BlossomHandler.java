@@ -1,7 +1,6 @@
 package com.fox.handler;
 
 import com.fox.config.FoxConfig;
-import com.fox.health.LifeContractHandler;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -11,10 +10,6 @@ import slimeknights.tconstruct.library.modifiers.ModifierNBT;
 import slimeknights.tconstruct.library.utils.TinkerUtil;
 import slimeknights.tconstruct.library.utils.ToolHelper;
 
-/**
- * 落花之情：盔甲耐久上限带来定值减伤，多件叠加。
- * 只要盔甲带有该词条且尚未损坏即可生效，不会额外消耗耐久。
- */
 public final class BlossomHandler {
 
     private BlossomHandler() {
@@ -22,39 +17,32 @@ public final class BlossomHandler {
 
     @SubscribeEvent
     public static void onHurt(LivingHurtEvent event) {
-        if (FoxConfig.blossomDamageTiming != 2
-                && FoxConfig.lifeContractDamageTiming != 2) {
-            return;
-        }
         if (!(event.getEntityLiving() instanceof EntityPlayer)) {
             return;
         }
         EntityPlayer player = (EntityPlayer) event.getEntityLiving();
-        float amount = event.getAmount();
-        if (FoxConfig.blossomDamageTiming == 2) {
-            amount = reduceDamage(player, amount);
+        int blossomTiming = TimingResolver.resolve(player, "blossom", FoxConfig.blossomDamageTiming, 3);
+        if (blossomTiming != 2) {
+            return;
         }
-        if (FoxConfig.lifeContractDamageTiming == 2) {
-            amount = LifeContractHandler.reduceDamage(player, amount);
-        }
-        event.setAmount(amount);
+        double amount = event.getAmount();
+        amount = reduceDamage(player, amount);
+        event.setAmount((float) amount);
     }
 
-    /**
-     * Applies only the Falling Blossom flat reduction to an incoming damage
-     * amount. The caller chooses the damage pipeline stage.
-     */
-    public static float reduceDamage(EntityPlayer player, float amount) {
-        if (amount <= 0.0F) {
+    public static double reduceDamage(EntityPlayer player, double amount) {
+        if (amount <= 0.0) {
             return amount;
         }
-
         double perDamage = FoxConfig.blossomDurabilityPerDamage;
-        if (perDamage <= 0.0) {
+        // 配了公式时 perDamage 只是公式的一个变量，不再当作「是否启用」的开关。
+        if (!com.fox.formula.FormulaEngine.hasFormula(com.fox.formula.FormulaEngine.BLOSSOM)
+                && perDamage <= 0.0) {
             return amount;
         }
-
         double totalDurability = 0.0;
+        double totalLevel = 0.0;
+        int pieces = 0;
         for (ItemStack stack : player.inventory.armorInventory) {
             if (stack.isEmpty() || ToolHelper.isBroken(stack)) {
                 continue;
@@ -67,29 +55,37 @@ public final class BlossomHandler {
             if (maxDurability <= 0.0 || maxDurability - stack.getItemDamage() <= 0) {
                 continue;
             }
-            // 有效耐久池按每件盔甲的“耐久上限 * 等级”计入。
             totalDurability += maxDurability * level;
+            totalLevel += level;
+            pieces++;
         }
-        if (totalDurability <= 0.0) {
+        if (pieces <= 0) {
             return amount;
         }
 
-        // 定值减伤：每 perDamage 点耐久上限可抵扣 1 点伤害。
-        double maxReduction = totalDurability / perDamage;
-        double reduction = Math.min((double) amount, maxReduction);
-        return (float) (amount - reduction);
+        double defaultReduce = perDamage > 0.0
+                ? Math.min(amount, totalDurability / perDamage)
+                : 0.0;
+        // 公式返回「本次抵扣的伤害量」（绝对值）；留空走内置默认。
+        Double fromFormula = com.fox.formula.FormulaEngine.eval(
+                com.fox.formula.FormulaEngine.BLOSSOM,
+                player,
+                com.fox.formula.Vars.of()
+                        .put("damage", amount)
+                        .put("durability", totalDurability)
+                        .put("perDamage", perDamage)
+                        .put("level", totalLevel)
+                        .put("pieces", pieces));
+        double reduce = fromFormula != null ? fromFormula : defaultReduce;
+        return amount - reduce;
     }
 
-    /**
-     * Reduces a raw setHealth target before EntityLivingBase clamps it to
-     * [0, maxHealth]. This preserves overkill information such as -10.
-     */
-    public static float reduceHealthTarget(EntityPlayer player, float current, float target) {
+    public static double reduceHealthTarget(EntityPlayer player, double current, double target) {
         if (target >= current) {
             return target;
         }
-        float actualLoss = current - target;
-        float reducedLoss = reduceDamage(player, actualLoss);
+        double actualLoss = current - target;
+        double reducedLoss = reduceDamage(player, actualLoss);
         return current - reducedLoss;
     }
 

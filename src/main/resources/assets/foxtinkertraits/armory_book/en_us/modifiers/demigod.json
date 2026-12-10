@@ -1,0 +1,19 @@
+{
+  "armormodifier": "demigod_armor",
+  "text": [
+    {
+      "text": "Cuts the amount by which your health would be reduced, proportionally. Quite strong."
+    }
+  ],
+  "effects": [
+    "Cuts health loss by a level-based ratio",
+    "Stacks across armor pieces",
+    "Maybe you can make it cut healing too"
+  ],
+  "demoArmor": [
+    "conarm:helmet",
+    "conarm:chestplate",
+    "conarm:leggings",
+    "conarm:boots"
+  ]
+}

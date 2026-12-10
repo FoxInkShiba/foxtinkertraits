@@ -1,0 +1,19 @@
+{
+  "armormodifier": "lifecontract_armor",
+  "text": [
+    {
+      "text": "用当前血量上限换取高贵的减伤，满级只会为你留 1 点。"
+    }
+  ],
+  "effects": [
+    "限制当前生命值上限",
+    "满级时最大生命值只有 1",
+    "按等级提供伤害减免"
+  ],
+  "demoArmor": [
+    "conarm:helmet",
+    "conarm:chestplate",
+    "conarm:leggings",
+    "conarm:boots"
+  ]
+}

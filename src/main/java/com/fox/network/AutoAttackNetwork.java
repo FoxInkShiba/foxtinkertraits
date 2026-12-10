@@ -10,7 +10,7 @@ import net.minecraftforge.fml.relauncher.Side;
 public final class AutoAttackNetwork {
 
     public static final SimpleNetworkWrapper CHANNEL =
-            NetworkRegistry.INSTANCE.newSimpleChannel("foxtinkertraits_autoattack");
+            NetworkRegistry.INSTANCE.newSimpleChannel("foxtinkeraa");
 
     private static boolean initialized;
 

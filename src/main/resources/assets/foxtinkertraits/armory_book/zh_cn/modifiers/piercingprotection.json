@@ -1,0 +1,19 @@
+{
+  "armormodifier": "piercingprotection_armor",
+  "text": [
+    {
+      "text": "专治「无视护甲」：凋零、魔法、摔落、着火、溺水都不再全额生效。"
+    }
+  ],
+  "effects": [
+    "减免无视护甲的伤害",
+    "每级提供一定比例",
+    "多件盔甲各自生效并累加"
+  ],
+  "demoArmor": [
+    "conarm:helmet",
+    "conarm:chestplate",
+    "conarm:leggings",
+    "conarm:boots"
+  ]
+}

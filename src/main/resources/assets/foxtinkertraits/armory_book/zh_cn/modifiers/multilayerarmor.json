@@ -1,0 +1,20 @@
+{
+  "armormodifier": "multilayerarmor_armor",
+  "text": [
+    {
+      "text": "溢出的治疗不会浪费，而是凝成护盾，在设定时机替你挡下伤害。"
+    }
+  ],
+  "effects": [
+    "溢出治疗按比例转为护盾",
+    "每秒缓慢衰减",
+    "护盾以黄心样式显示",
+    "可用模式强化切换抵挡时机"
+  ],
+  "demoArmor": [
+    "conarm:helmet",
+    "conarm:chestplate",
+    "conarm:leggings",
+    "conarm:boots"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "armormodifier": "gasmask_armor",
+  "text": [
+    {
+      "text": "头盔专属。戴上它，负面效果想上身得先过这道滤网。"
+    }
+  ],
+  "effects": [
+    "头盔专属",
+    "每级提高取消负面效果的概率",
+    "默认每级 10%"
+  ],
+  "demoArmor": [
+    "conarm:helmet"
+  ]
+}

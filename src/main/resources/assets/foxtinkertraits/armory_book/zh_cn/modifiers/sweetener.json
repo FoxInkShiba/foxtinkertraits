@@ -1,0 +1,20 @@
+{
+  "armormodifier": "sweetener_armor",
+  "text": [
+    {
+      "text": "盔甲版的甜头：每级多给一个强化槽位，强化本身不消耗槽位，还是拿材料换槽位。"
+    }
+  ],
+  "effects": [
+    "每级 +1 个强化槽位",
+    "最多强化 10 级",
+    "强化本身不消耗强化槽位",
+    "与工具版共用配置和强化物"
+  ],
+  "demoArmor": [
+    "conarm:helmet",
+    "conarm:chestplate",
+    "conarm:leggings",
+    "conarm:boots"
+  ]
+}

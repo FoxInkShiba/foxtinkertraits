@@ -1,0 +1,26 @@
+{
+  "modifier": "red",
+  "text": [
+    {
+      "text": "「位相、波罗蜜、光之柱」"
+    },
+    {
+      "text": "\n"
+    },
+    {
+      "text": "赫球将一切推离球心，碾碎范围内所有活体。"
+    }
+  ],
+  "effects": [
+    "攻击概率生成赫球",
+    "把半径内实体推离球心",
+    "范围内活体持续承受撕扯伤害",
+    "与苍对拉时伤害极高",
+    "或许和苍球重合会产生些有意思的东西"
+  ],
+  "demoTool": [
+    "tconstruct:broadsword",
+    "tconstruct:cleaver",
+    "tconstruct:shuriken"
+  ]
+}

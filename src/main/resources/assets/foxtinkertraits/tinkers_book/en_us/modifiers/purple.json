@@ -1,0 +1,24 @@
+{
+  "modifier": "purple",
+  "text": [
+    {
+      "text": "「Nine Principles, Polarized Light, Black and Declaration, Between Surface and Inside」"
+    },
+    {
+      "text": "\n"
+    },
+    {
+      "text": "No force, only erasure: anything caught in the orb of Purple is deleted every tick."
+    }
+  ],
+  "effects": [
+    "Spawned ahead and flies to the end of your sight",
+    "Swallows and pulls in what it touches",
+    "The absolute damage is strong, but still not absolute enough"
+  ],
+  "demoTool": [
+    "tconstruct:broadsword",
+    "tconstruct:cleaver",
+    "tconstruct:shuriken"
+  ]
+}

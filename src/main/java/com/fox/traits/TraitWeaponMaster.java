@@ -22,6 +22,6 @@ public class TraitWeaponMaster extends ToolModifier {
 
     @Override
     public void applyEffect(NBTTagCompound rootCompound, NBTTagCompound modifierTag) {
-        // 诸武精通效果在匠魂远程投射物命中时通过 Mixin 注入，无需修改工具 NBT。
+        // 诸武精通效果在匠魂远程投射物命中时通过 ASM 注入，无需修改工具 NBT。
     }
 }

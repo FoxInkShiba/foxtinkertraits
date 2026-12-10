@@ -1,0 +1,17 @@
+{
+  "armormodifier": "slam_armor",
+  "text": [
+    {
+      "text": "Leggings only. Drop from a height and let the creatures below take the fall damage for you."
+    }
+  ],
+  "effects": [
+    "Leggings only",
+    "Fall speed scales with level while sneaking",
+    "Nearby creatures take your fall damage",
+    "Your own fall damage does not increase"
+  ],
+  "demoArmor": [
+    "conarm:leggings"
+  ]
+}

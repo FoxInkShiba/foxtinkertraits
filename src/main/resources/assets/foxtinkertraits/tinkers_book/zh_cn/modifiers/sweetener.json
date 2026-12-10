@@ -1,0 +1,18 @@
+{
+  "modifier": "sweetener",
+  "text": [
+    {
+      "text": "或许能给你点甜头"
+    }
+  ],
+  "effects": [
+    "每级 +1 个强化槽位",
+    "最多强化 10 级",
+    "强化本身不消耗强化槽位"
+  ],
+  "demoTool": [
+    "tconstruct:broadsword",
+    "tconstruct:cleaver",
+    "tconstruct:pickaxe"
+  ]
+}

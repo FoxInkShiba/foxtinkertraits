@@ -1,0 +1,19 @@
+{
+  "armormodifier": "blossom_armor",
+  "text": [
+    {
+      "text": "完好的护甲会用自己的耐久上限替你挡下固定伤害，碎了就不再生效。"
+    }
+  ],
+  "effects": [
+    "未损坏的盔甲才生效",
+    "按耐久上限提供定值减伤",
+    "多件盔甲分别叠加"
+  ],
+  "demoArmor": [
+    "conarm:helmet",
+    "conarm:chestplate",
+    "conarm:leggings",
+    "conarm:boots"
+  ]
+}

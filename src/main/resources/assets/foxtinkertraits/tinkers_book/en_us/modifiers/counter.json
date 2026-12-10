@@ -1,0 +1,18 @@
+{
+  "modifier": "counter",
+  "text": [
+    {
+      "text": "When something hits you in melee, the weapon in your hand hits back."
+    }
+  ],
+  "effects": [
+    "Counterattacks when you are hit",
+    "Trigger chance is configurable",
+    "Limited triggers per tick"
+  ],
+  "demoTool": [
+    "tconstruct:broadsword",
+    "tconstruct:cleaver",
+    "tconstruct:frypan"
+  ]
+}

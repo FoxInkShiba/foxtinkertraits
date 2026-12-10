@@ -1,0 +1,19 @@
+{
+  "armormodifier": "undying_armor",
+  "text": [
+    {
+      "text": "You won't die under most circumstances. Most of them, anyway."
+    }
+  ],
+  "effects": [
+    "Health never drops below 1",
+    "Death time and flag keep resetting",
+    "Cannot be removed from the entity list"
+  ],
+  "demoArmor": [
+    "conarm:helmet",
+    "conarm:chestplate",
+    "conarm:leggings",
+    "conarm:boots"
+  ]
+}

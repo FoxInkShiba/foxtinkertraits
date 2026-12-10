@@ -1,0 +1,20 @@
+{
+  "armormodifier": "sweetener_armor",
+  "text": [
+    {
+      "text": "The armor version of Sweetener: each level grants one more modifier slot and applying it costs no modifier slot; still trading materials for slots."
+    }
+  ],
+  "effects": [
+    "+1 modifier slot per level",
+    "Up to 10 levels",
+    "Applying it costs no modifier slot",
+    "Shares config and items with the tool version"
+  ],
+  "demoArmor": [
+    "conarm:helmet",
+    "conarm:chestplate",
+    "conarm:leggings",
+    "conarm:boots"
+  ]
+}

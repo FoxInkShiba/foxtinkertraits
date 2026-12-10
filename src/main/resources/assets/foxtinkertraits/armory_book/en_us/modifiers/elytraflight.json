@@ -1,0 +1,17 @@
+{
+  "armormodifier": "elytraflight_armor",
+  "text": [
+    {
+      "text": "Chestplate only. Glide like an elytra; with the pitch limit gone you can loop and fly upside down."
+    }
+  ],
+  "effects": [
+    "Chestplate only",
+    "Glide exactly like a vanilla elytra",
+    "Higher levels lower drag and raise top speed",
+    "Removes the vanilla pitch limit"
+  ],
+  "demoArmor": [
+    "conarm:chestplate"
+  ]
+}

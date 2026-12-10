@@ -1,0 +1,19 @@
+{
+  "armormodifier": "demigod_armor",
+  "text": [
+    {
+      "text": "把生命值会被减少的量按比例削掉，十分强力。"
+    }
+  ],
+  "effects": [
+    "按等级比例削减受到的生命值损失",
+    "多件盔甲的效果叠加",
+    "或许你可以让它同时削减回血"
+  ],
+  "demoArmor": [
+    "conarm:helmet",
+    "conarm:chestplate",
+    "conarm:leggings",
+    "conarm:boots"
+  ]
+}

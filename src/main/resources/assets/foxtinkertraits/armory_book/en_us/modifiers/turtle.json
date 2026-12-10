@@ -1,0 +1,19 @@
+{
+  "armormodifier": "turtle_armor",
+  "text": [
+    {
+      "text": "A second gate on top of Demigod: one hit can never take more than a fraction of your current health. Extremely strong (."
+    }
+  ],
+  "effects": [
+    "Requires Demigod",
+    "Limits each health loss to a ratio of current health",
+    "Higher levels allow a smaller ratio"
+  ],
+  "demoArmor": [
+    "conarm:helmet",
+    "conarm:chestplate",
+    "conarm:leggings",
+    "conarm:boots"
+  ]
+}

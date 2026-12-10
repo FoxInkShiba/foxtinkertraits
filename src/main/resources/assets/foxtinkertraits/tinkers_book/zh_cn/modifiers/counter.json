@@ -1,0 +1,18 @@
+{
+  "modifier": "counter",
+  "text": [
+    {
+      "text": "被近战攻击时，手中的武器会替你回敬一下。"
+    }
+  ],
+  "effects": [
+    "受到攻击时自动反击攻击者",
+    "触发概率可配置",
+    "每 tick 有触发次数上限"
+  ],
+  "demoTool": [
+    "tconstruct:broadsword",
+    "tconstruct:cleaver",
+    "tconstruct:frypan"
+  ]
+}

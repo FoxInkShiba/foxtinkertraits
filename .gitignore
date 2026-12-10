@@ -49,9 +49,18 @@ forge*changelog.txt
 # ==== 工具目录 ====
 src/.reasonix/
 
+# ==== 构筑无关的本地临时产物/辅助脚本 ====
+.asmtest/
+logs/
+hs_err_pid*.log
+/src/all_code.txt
+/tools/
+/verify-asm.ps1
+
 # ==== 旧项目残留（防止再被加入）====
 src/main/java/com/crashguard/
 src/main/java/no/particle/
 src/main/resources/mixins.no_particle.json
 src/main/resources/mixins.no_particle.refmap.json
 src/main/resources/pack.mcmeta
+.compile/
